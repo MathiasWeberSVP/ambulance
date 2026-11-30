@@ -73,11 +73,6 @@ td.g{background:#1f7a46;color:#fff;font-weight:700}td.h{background:#e08a2e;color
       <div class="pd" style="margin-bottom:6px">Cocher les seringues à disposition et saisir la valeur d'<b>une graduation</b> (en ml). Valeurs par défaut indicatives : à vérifier sur votre matériel.</div>
       <div id="setlist"></div>
     </div>
-    <div class="card">
-      <div class="ct">Tolérance</div>
-      <div class="pr"><div><div style="font-size:14px;font-weight:600">Écart accepté</div><div class="pd">En % d'une graduation, pour considérer un volume « sur » la graduation</div></div>
-      <div class="gr"><input id="tol" type="number" step="1" min="0" max="25" oninput="setTol(this.value)"><span>%</span></div></div>
-    </div>
     <div class="card pd"><b style="color:var(--t2)">⚠ Avertissement</b><br>Aide au calcul destinée à des professionnels formés. Ne remplace ni le jugement clinique ni les protocoles institutionnels. Aucune garantie d'exactitude : vérifier posologie, concentration et volume avant toute administration.</div>
   </div>
 </div>
@@ -90,7 +85,7 @@ td.g{background:#1f7a46;color:#fff;font-weight:700}td.h{background:#e08a2e;color
 <script>
 const $=id=>document.getElementById(id);
 const SIZES=[1,2,3,5,10,20,50];
-const P={on:{1:1,2:1,3:1,5:1,10:1,20:1,50:0},grad:{1:0.01,2:0.1,3:0.1,5:0.2,10:0.5,20:1,50:1},tol:5,poso:'',conc:'',light:false,manual:false};
+const P={on:{1:1,2:1,3:1,5:1,10:1,20:1,50:0},grad:{1:0.01,2:0.1,3:0.1,5:0.2,10:0.5,20:1,50:1},poso:'',conc:'',light:false,manual:false};
 const fmt=x=>String(Math.round(x*1000)/1000);
 
 function cls(v, g) {
@@ -126,7 +121,6 @@ function render(){
 function onIn(){P.poso=$('poso').value;P.conc=$('conc').value;save();render()}
 function setOn(s,on){P.on[s]=on?1:0;save();renderSet();render()}
 function setGrad(s,v){P.grad[s]=parseFloat(v)||0;save();render()}
-function setTol(v){P.tol=Math.max(0,parseFloat(v)||0);save();render()}
 function renderSet(){$('setlist').innerHTML=SIZES.map(s=>`<div class="pr"><label class="ck"><input type="checkbox" ${P.on[s]?'checked':''} onchange="setOn(${s},this.checked)">Seringue ${s} ml</label><div class="gr"><input type="number" step="any" inputmode="decimal" value="${P.grad[s]}" ${P.on[s]?'':'disabled'} oninput="setGrad(${s},this.value)"><span>ml / grad.</span></div></div>`).join('')}
 
 function tab(n,b){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));$('tab-'+n).classList.add('active');document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
@@ -135,11 +129,11 @@ function toggleTheme(){P.light=!P.light;P.manual=true;applyTheme();save()}
 function save(){localStorage.setItem('dilution-prefs',JSON.stringify(P))}
 function load(){try{const p=JSON.parse(localStorage.getItem('dilution-prefs')||'{}');
  if(p.on)Object.assign(P.on,p.on);if(p.grad)Object.assign(P.grad,p.grad);
- ['tol','poso','conc','light','manual'].forEach(k=>{if(p[k]!==undefined)P[k]=p[k]})}catch(_){}}
+ ['poso','conc','light','manual'].forEach(k=>{if(p[k]!==undefined)P[k]=p[k]})}catch(_){}}
 
 load();
 if(!P.manual&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)P.light=true;
-applyTheme();$('poso').value=P.poso;$('conc').value=P.conc;$('tol').value=P.tol;
+applyTheme();$('poso').value=P.poso;$('conc').value=P.conc;
 renderSet();render();
 </script>
 </body>

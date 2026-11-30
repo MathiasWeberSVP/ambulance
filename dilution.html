@@ -90,13 +90,18 @@ td.g{background:#1f7a46;color:#fff;font-weight:700}td.h{background:#e08a2e;color
 <script>
 const $=id=>document.getElementById(id);
 const SIZES=[1,2,3,5,10,20,50];
-const P={on:{1:1,2:1,3:1,5:1,10:1,20:1,50:1},grad:{1:0.01,2:0.1,3:0.1,5:0.2,10:0.5,20:1,50:1},tol:5,poso:'',conc:'',light:false,manual:false};
+const P={on:{1:1,2:1,3:1,5:1,10:1,20:1,50:0},grad:{1:0.01,2:0.1,3:0.1,5:0.2,10:0.5,20:1,50:1},tol:5,poso:'',conc:'',light:false,manual:false};
 const fmt=x=>String(Math.round(x*1000)/1000);
 
-function cls(v,g){const e=P.tol/100*g;
- if(Math.abs(v-Math.round(v/g)*g)<=e)return 'g';
- const h=g/2;if(Math.abs(v-Math.round(v/h)*h)<=e)return 'h';
- return 'r'}
+function cls(v, g) {
+  const eps = 1e-9;
+  // Sur une graduation ?
+  if (Math.abs(v / g - Math.round(v / g)) < eps) return 'g';
+  // Sur une demi-graduation ?
+  const h = g / 2;
+  if (Math.abs(v / h - Math.round(v / h)) < eps) return 'h';
+  return 'r';
+}
 
 function render(){
  const po=parseFloat($('poso').value),co=parseFloat($('conc').value);

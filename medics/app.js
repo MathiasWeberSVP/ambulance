@@ -1,5 +1,5 @@
 // ---------- Configuration ----------
-const ALTIUS_TOKEN = 'VOTRE_CLE_API_ICI'; // ⚠️ Remplacez par votre clé
+const ALTIUS_TOKEN = '82279cfb6d8eb1df98802aaebe419d1b9027a916'; // ⚠️ Remplacez par votre clé
 const ALTIUS_URL = 'https://opendata.altius-group.ch/health/swissmedic/api/v1/products/';
 
 // ---------- Stockage ----------
@@ -59,9 +59,7 @@ function parseGS1(raw) {
 let codeReader = null;
 function startScanner() {
   if (codeReader) return;
-  codeReader = new ZXing.BrowserMultiFormatReader({
-    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
-  });
+  codeReader = new ZXing.BrowserMultiFormatReader();
   codeReader.decodeFromConstraints(
     { video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } },
     'reader',

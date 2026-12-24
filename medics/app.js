@@ -59,13 +59,19 @@ function parseGS1(raw) {
 let codeReader = null;
 function startScanner() {
   if (codeReader) return;
-  codeReader = new ZXing.BrowserMultiFormatReader();
-  codeReader.decodeFromVideoDevice(undefined, 'reader', (result, err) => {
-    if (result) {
-      const parsed = parseGS1(result.getText());
-      if (parsed.gtin) { codeReader.reset(); codeReader = null; openEntry(parsed); }
-    }
+  codeReader = new ZXing.BrowserMultiFormatReader({
+    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
   });
+  codeReader.decodeFromConstraints(
+    { video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } },
+    'reader',
+    (result, err) => {
+      if (result) {
+        const parsed = parseGS1(result.getText());
+        if (parsed.gtin) { codeReader.reset(); codeReader = null; openEntry(parsed); }
+      }
+    }
+  );
 }
 
 // ---------- Formulaire de saisie ----------

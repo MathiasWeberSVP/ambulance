@@ -1,7 +1,3 @@
-// ---------- Configuration ----------
-const ALTIUS_TOKEN = '82279cfb6d8eb1df98802aaebe419d1b9027a916'; // ⚠️ Remplacez par votre clé
-const ALTIUS_URL = 'https://opendata.altius-group.ch/health/swissmedic/api/v1/products/';
-
 // ---------- Stockage ----------
 const KEY = 'inventaire_centrale';
 let items = JSON.parse(localStorage.getItem(KEY) || '[]');
@@ -62,20 +58,41 @@ function parseGS1(raw) {
 }
 
 // ---------- Scanner ----------
-let codeReader = null;
+let lastRaw = '', lastSeen = 0;
+
 function startScanner() {
   if (codeReader) return;
   codeReader = new ZXing.BrowserMultiFormatReader();
   codeReader.decodeFromConstraints(
     { video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } },
     'reader',
-    (result, err) => {
-      if (result) {
-        const parsed = parseGS1(result.getText());
-        if (parsed.gtin) { codeReader.reset(); codeReader = null; openEntry(parsed); }
-      }
-    }
+    result => { if (result) onScan(result.getText()); }
   );
+}
+
+function onScan(raw) {
+  const now = Date.now();
+  const sameInView = raw === lastRaw && now - lastSeen < 2000;
+  lastRaw = raw; lastSeen = now;
+  // Ignore la relecture, et tout scan tant que le formulaire est ouvert
+  if (sameInView || document.getElementById('entryCard').style.display === 'block') return;
+
+  const parsed = parseGS1(raw);
+  if (!parsed.gtin) return;
+  navigator.vibrate?.(100);
+  const mode = document.querySelector('input[name="mode"]:checked').value;
+  if (mode === 'ampoule') addAmpoule(parsed); else openEntry(parsed);
+}
+
+function addAmpoule(p) {
+  let i = items.findIndex(it => it.unit === 'ampoule' &&
+    it.gtin === p.gtin && it.lot === p.lot && it.exp === p.exp);
+  if (i >= 0) items[i].qty++;
+  else i = items.push({ name: gtinCache[p.gtin] || '(sans nom)', gtin: p.gtin, exp: p.exp,
+    lot: p.lot, serial: '', qty: 1, unit: 'ampoule', scannedAt: new Date().toISOString() }) - 1;
+  save();
+  toast(`+1 ${items[i].name} (total : ${items[i].qty})`);
+  if (!gtinCache[p.gtin]) openEntry(items[i], i); // nom à saisir la première fois
 }
 
 // ---------- Formulaire de saisie ----------
@@ -89,13 +106,10 @@ async function openEntry(parsed, index = null) {
   document.getElementById('fSerial').value = parsed.serial || '';
   document.getElementById('fQty').value    = index !== null ? items[index].qty : 1;
 
-  // Lookup du nom : cache local → API Altius → champ vide (saisie manuelle)
+  // Nom mémorisé pour ce GTIN, sinon saisie manuelle
   const nameField = document.getElementById('fName');
   nameField.value = gtinCache[parsed.gtin] || '';
-  nameField.placeholder = 'Recherche du nom…';
-  const name = await lookupGtin(parsed.gtin);
-  if (name) nameField.value = name;
-  nameField.placeholder = 'Nom (auto ou manuel)';
+  nameField.placeholder = 'Nom du médicament';
   nameField.focus();
 
   document.getElementById('scanResult').textContent = `✅ ${parsed.gtin}`;
@@ -106,14 +120,14 @@ document.getElementById('btnSave').onclick = () => {
   const name = document.getElementById('fName').value.trim();
   const gtin = document.getElementById('fGtin').value;
   // Mémorise le nom saisi manuellement pour ce GTIN
-  if (name && gtin && !gtinCache[gtin]) { gtinCache[gtin] = name; saveCache(); }
-  const item = {
+  if (name && gtin) { gtinCache[gtin] = name; saveCache(); }  const item = {
     name: name || '(sans nom)',
     gtin: gtin,
     exp:    document.getElementById('fExp').value,
     lot:    document.getElementById('fLot').value,
     serial: document.getElementById('fSerial').value,
     qty:    parseInt(document.getElementById('fQty').value, 10) || 1,
+    unit: editingIndex !== null ? items[editingIndex].unit : 'boite',
     scannedAt: new Date().toISOString()
   };
   if (editingIndex !== null) items[editingIndex] = item; else items.push(item);
@@ -134,7 +148,7 @@ function render() {
   items.forEach((it, i) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `<td>${it.name}</td><td>${it.gtin}</td><td>${it.exp}</td>
-      <td>${it.lot}</td><td>${it.serial || '—'}</td><td>${it.qty}</td>
+      <td>${it.lot}</td><td>${it.serial || '—'}</td><td>${it.qty} ${it.unit === 'ampoule' ? 'amp.' : 'bte'}</td>
       <td><button class="secondary" data-edit="${i}">✏️</button>
           <button class="danger" data-del="${i}">🗑️</button></td>`;
     tbody.appendChild(tr);

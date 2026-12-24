@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="manifest.json">
+<title>CPR Assist — Enfant</title>
+<style>
+:root{--bg:#0a0a0a;--bg2:#141414;--bg3:#1e1e1e;--bg4:#2a2a2a;--bd:#333;--tx:#f0f0f0;--t2:#aaa;--t3:#666;--red:#e83535;--r2:#ff6b6b;--rbg:#2a1010;--or:#e87835;--o2:#ffaa66;--obg:#2a1808;--gr:#35c97a;--g2:#66ffaa;--gbg:#0a2018;--bl:#4da6ff;--b2:#88ccff;--bbg:#0a1828;--ye:#f0c040;--y2:#ffe080;--ybg:#2a2008;--r:10px;--hh:104px;--nh:58px}
+html[data-theme=light]{--bg:#f0f0f0;--bg2:#fff;--bg3:#e8e8e8;--bg4:#ddd;--bd:#ccc;--tx:#111;--t2:#555;--t3:#999;--red:#c0392b;--r2:#e74c3c;--rbg:#fdecea;--or:#d35400;--o2:#e67e22;--obg:#fef0e6;--gr:#1a8a45;--g2:#27ae60;--gbg:#e8f8ee;--bl:#1a6fad;--b2:#2980b9;--bbg:#e8f4fd;--ye:#b8860b;--y2:#d4a017;--ybg:#fef9e6}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden}
+button{font-family:inherit;color:inherit}
+#hdr{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--bg);border-bottom:1px solid var(--bd);height:var(--hh);padding:10px 14px 8px;display:flex;flex-direction:column;gap:8px}
+.hr{display:flex;align-items:center;justify-content:space-between}
+#timer{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px;line-height:1}
+.sm{font-size:10px;color:var(--t3)}
+.hright{display:flex;align-items:center;gap:7px}
+#mnum{font-size:22px;font-weight:700;color:var(--r2);min-width:30px;text-align:right;line-height:1}
+.ibtn,#vbtn{height:36px;border-radius:18px;background:var(--bg3);border:1px solid var(--bd);color:var(--t2);font-size:16px;cursor:pointer}
+.ibtn{width:36px}
+#vbtn{padding:0 10px;font-size:12px;font-weight:700;white-space:nowrap}
+#vbtn.on{border:2px solid var(--gr);color:var(--g2);background:var(--gbg)}
+.ibtn.sp{border-color:var(--gr);color:var(--g2)}.ibtn.mu{border-color:var(--red);color:var(--r2)}
+#dots{display:flex;gap:2px}.dot{flex:1;height:9px;border-radius:2px;background:var(--bg4)}.dot.act{background:var(--r2)}.dot.done{background:var(--bg3)}
+#hdr.vp #mnum{color:var(--g2)}
+@keyframes fl{50%{background:var(--ybg)}}#hdr.fl{animation:fl .4s 3}
+#banner{position:fixed;top:var(--hh);left:0;right:0;z-index:99;padding:9px 14px;font-size:13px;font-weight:700;text-align:center;transform:translateY(-110%);transition:transform .3s}
+#banner.show{transform:none}#banner.pre{background:var(--or);color:#fff}#banner.ana{background:var(--ye);color:#000}
+#main{position:fixed;top:var(--hh);bottom:var(--nh);left:0;right:0;overflow-y:auto;padding:10px 12px 20px;-webkit-overflow-scrolling:touch}
+.tab{display:none}.tab.active{display:block}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:11px}
+.ct{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--t3);margin-bottom:10px}
+.wrow{display:flex;align-items:center;gap:10px}
+.wb{width:52px;height:52px;border-radius:50%;background:var(--bg4);border:1px solid var(--bd);font-size:28px;cursor:pointer}
+#winp{flex:1;min-width:0;text-align:center;background:var(--bg3);border:1px solid var(--bd);border-radius:var(--r);padding:10px;color:var(--y2);font-size:40px;font-weight:700}
+.okbtn{width:100%;margin-top:10px;padding:12px;border-radius:var(--r);border:1px solid var(--gr);background:var(--gbg);color:var(--g2);font-weight:700;font-size:15px;cursor:pointer}
+#wsmall{display:none;align-items:center;justify-content:space-between;cursor:pointer;font-size:15px;font-weight:700;color:var(--y2)}
+#bandrow{display:none;gap:6px;margin-bottom:11px}
+.band{flex:1;padding:9px 2px;border-radius:var(--r);border:1px solid var(--bd);background:var(--bg3);font-size:11px;font-weight:700;text-align:center;cursor:pointer;line-height:1.3}
+.band.on{border:2px solid var(--gr);background:var(--gbg);color:var(--g2)}
+#rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rc{border:2px solid;border-radius:var(--r);padding:10px 6px 8px;background:var(--bg3);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.rc:active{transform:scale(.97)}.rc.sh{border-color:var(--red)}.rc.ns{border-color:var(--gr)}
+.rn{font-size:14px;font-weight:700}.rt{font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px}
+.sh .rt{background:var(--rbg);color:var(--r2)}.ns .rt{background:var(--gbg);color:var(--g2)}
+.erow{display:flex;align-items:center;justify-content:space-between;margin-top:11px;padding:10px 12px;background:var(--bg3);border-radius:var(--r)}
+.eb{width:36px;height:36px;border-radius:50%;background:var(--bg4);border:1px solid var(--bd);font-size:22px;cursor:pointer}
+#eval{font-size:28px;font-weight:700;color:var(--y2)}
+#cyc{display:none;background:var(--bbg);border:1px solid var(--bl);border-radius:14px;padding:14px;margin-bottom:11px}
+#ctime{font-size:50px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--b2);text-align:center;line-height:1}
+#csub{font-size:11px;text-align:center;margin-top:4px;color:var(--bl)}.over{color:var(--r2)!important}
+.cbw{height:5px;background:var(--bg4);border-radius:3px;margin-top:10px}#cbar{height:5px;background:var(--b2);border-radius:3px;width:0}
+.lbtn{width:100%;margin-top:9px;padding:9px;background:none;border:1px solid var(--bl);border-radius:var(--r);color:var(--b2);font-size:13px;cursor:pointer}
+.mc{border-radius:var(--r);padding:12px;margin-bottom:9px}.mc:last-child{margin-bottom:0}
+.mc.a{background:var(--obg);border:1px solid var(--or)}.mc.m{background:var(--bbg);border:1px solid var(--bl)}
+.mt{display:flex;justify-content:space-between;align-items:center}.mn{font-size:15px;font-weight:700}
+.md{font-size:22px;font-weight:700;margin:4px 0}.ms{font-size:12px;color:var(--t2)}.cd{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--o2)}
+.give{padding:9px 18px;border-radius:var(--r);border:none;font-size:14px;font-weight:700;cursor:pointer;color:#fff;background:var(--or)}.give.m{background:var(--bl)}.give:disabled{opacity:.4}
+#rosc-btn{width:100%;padding:14px;margin-top:4px;background:var(--gbg);border:2px solid var(--gr);border-radius:var(--r);color:var(--g2);font-size:15px;font-weight:700;cursor:pointer}
+#roscmsg{display:none;text-align:center;color:var(--g2);font-weight:700;margin-bottom:11px;padding:10px;border:1px solid var(--gr);border-radius:var(--r);background:var(--gbg);font-size:13px}
+.lbs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.lb{padding:11px 6px;background:var(--bg3);border:1px solid var(--bd);border-radius:var(--r);font-size:13px;cursor:pointer}
+#stopb{width:100%;padding:13px;background:var(--rbg);border:2px solid var(--red);border-radius:var(--r);color:var(--r2);font-size:15px;font-weight:700;cursor:pointer}
+.le{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--bd);font-size:12px}.le:last-child{border:0}.lt{color:var(--t3);min-width:46px;font-variant-numeric:tabular-nums}
+.pr{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--bd);gap:10px}.pr:last-child{border:0}
+.pn{font-size:14px;font-weight:500}.pd{font-size:11px;color:var(--t3);margin-top:2px}
+.seg{display:flex;gap:5px}.seg button{padding:7px 11px;border-radius:8px;border:1px solid var(--bd);background:var(--bg3);font-size:12px;font-weight:700;cursor:pointer}.seg button.on{border:2px solid var(--bl);background:var(--bbg);color:var(--b2)}
+.tsw{width:48px;height:28px;background:var(--bg4);border-radius:14px;position:relative;cursor:pointer;border:1px solid var(--bd);flex-shrink:0}.tsw.on{background:var(--gr)}
+.tsw::after{content:'';position:absolute;width:22px;height:22px;background:var(--t3);border-radius:50%;top:2px;left:2px;transition:.2s}.tsw.on::after{left:22px;background:#fff}
+#nav{position:fixed;bottom:0;left:0;right:0;height:var(--nh);background:var(--bg);border-top:1px solid var(--bd);display:flex;z-index:100}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--t3);font-size:10px;border:0;background:none;cursor:pointer}.nb span{font-size:20px}.nb.on{color:var(--r2)}
+#sov{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.9);flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}#sov.show{display:flex}
+#sov h2{color:var(--r2);font-size:20px}#lx{width:100%;max-height:55vh;overflow:auto;background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);padding:12px;font:11px monospace;white-space:pre-wrap;color:var(--t2)}
+.sb{display:flex;gap:10px;width:100%}.sb button{flex:1;padding:12px;border-radius:var(--r);border:0;font-weight:700;font-size:14px;cursor:pointer;background:var(--bl);color:#fff}
+</style>
+</head>
+<body>
+
+<div id="hdr">
+  <div class="hr">
+    <div><div id="timer">00:00</div><div class="sm">Chrono · enfant</div></div>
+    <div class="hright">
+      <div style="text-align:right"><div id="mnum">1</div><div class="sm">/ 15</div></div>
+      <button id="vbtn" onclick="cycleVent()">💨 Off</button>
+      <button class="ibtn" id="spbtn" onclick="toggleSpeech()">🗣</button>
+      <button class="ibtn" id="sndbtn" onclick="toggleSound()">🔊</button>
+    </div>
+  </div>
+  <div id="dots"></div>
+</div>
+<div id="banner"></div>
+
+<div id="main">
+
+<div class="tab active" id="tab-seq">
+
+  <!-- Poids : grand à l'ouverture, compact une fois validé -->
+  <div class="card" id="wcard">
+    <div id="wbig">
+      <div class="ct">Poids de l'enfant</div>
+      <div class="wrow">
+        <button class="wb" onclick="adjW(-1)">−</button>
+        <input id="winp" type="number" inputmode="decimal" min="2" max="80" step="0.5" placeholder="— kg" oninput="onW(this.value)">
+        <button class="wb" onclick="adjW(1)">+</button>
+      </div>
+      <button class="okbtn" onclick="collapseW()">Valider le poids</button>
+    </div>
+    <div id="wsmall" onclick="expandW()"><span id="wtxt"></span><span>✎ modifier</span></div>
+  </div>
+
+  <div id="roscmsg">✓ ROSC — sélectionner un rythme pour reprendre la RCP</div>
+
+  <div id="bandrow"></div>
+
+  <div class="card" id="rcard">
+    <div id="rgrid"></div>
+    <div class="erow" id="erow">
+      <div><div style="font-size:12px;color:var(--t2)">Énergie du prochain choc</div><div class="sm" id="ejkg"></div></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="eb" onclick="adjE(-1)">−</button>
+        <div><span id="eval">—</span> <span class="sm">J</span></div>
+        <button class="eb" onclick="adjE(1)">+</button>
+      </div>
+    </div>
+    <div id="shockbadge" class="sm" style="text-align:center;margin-top:6px"></div>
+  </div>
+
+  <div id="cyc">
+    <div class="ct">RCP en cours</div>
+    <div id="ctime">02:00</div><div id="csub"></div>
+    <div class="cbw"><div id="cbar"></div></div>
+    <button class="lbtn" onclick="triggerEarly()">🔍 Analyse précoce</button>
+  </div>
+
+  <!-- Médicaments : toujours affichés -->
+  <div class="card">
+    <div class="ct">Médicaments (selon poids)</div>
+    <div class="mc a">
+      <div class="mt"><div class="mn" style="color:var(--o2)">Adrénaline</div><div class="cd" id="adr-cd"></div></div>
+      <div class="ms" id="adr-sub">0.01 mg/kg IV/IO (max 1 mg) · toutes les 3–5 min</div>
+      <div class="md" id="adr-dose">—</div>
+      <div class="ms" id="adr-st" style="margin-bottom:8px"></div>
+      <button class="give" onclick="giveAdr()">Donner</button>
+    </div>
+    <div class="mc m">
+      <div class="mn" style="color:var(--b2)" id="am-title">Amiodarone — 1ère dose</div>
+      <div class="ms" id="am-sub"></div>
+      <div class="md" id="am-dose">—</div>
+      <div class="ms" id="am-st" style="margin-bottom:8px"></div>
+      <button class="give m" id="am-btn" onclick="giveAmio()">Donner</button>
+    </div>
+    <div class="mc" style="background:var(--bg3);border:1px solid var(--bd)">
+      <div class="mt"><div class="mn">Liquide IV/IO</div><div class="ms" id="fl-tot"></div></div>
+      <div class="ms">20 ml/kg par bolus · maximum 60 ml/kg au total (toutes guidelines)</div>
+      <div class="md" id="fl-dose">—</div>
+      <div class="ms" style="font-size:10px;margin-bottom:8px">Pas de recommandation précise en ACR : valeur retenue pour ERC et AHA.</div>
+      <button class="give m" id="fl-btn" onclick="giveFluid()">Donner</button>
+    </div>
+  </div>
+
+  <button id="rosc-btn" onclick="rosc()">✓ ROSC</button>
+</div>
+
+<div class="tab" id="tab-logs">
+  <div class="card">
+    <div class="ct">Enregistrement rapide</div>
+    <div class="lbs">
+      <button class="lb" onclick="logE('Accès veineux','access')">💉 Accès veineux</button>
+      <button class="lb" onclick="logE('Accès osseux','access')">🦴 Accès osseux</button>
+      <button class="lb" onclick="logE('I-Gel posé','airway')">I-Gel</button>
+      <button class="lb" onclick="logE('Intubation','airway')">🫁 Intubation</button>
+    </div>
+    <button id="stopb" onclick="showStop()">⛔ Arrêter la réanimation</button>
+  </div>
+  <div class="card"><div class="ct">Journal</div><div id="logs"></div></div>
+</div>
+
+<div class="tab" id="tab-params">
+  <div class="card">
+    <div class="ct">Guidelines</div>
+    <div class="seg" style="margin-bottom:10px"><button id="gl-ERC" onclick="setGl('ERC')">ERC 2025</button><button id="gl-AHA" onclick="setGl('AHA')">AHA 2025</button></div>
+    <div id="gldesc" class="pd" style="line-height:1.6"></div>
+  </div>
+  <div class="card">
+    <div class="ct">Défibrillation</div>
+    <div class="pr"><div><div class="pn">AHA — 1er choc</div><div class="pd">2 J/kg (simplifié) ou 4 J/kg ; ensuite 4 → 10 J/kg (max 200 J)</div></div><div class="seg"><button id="af-2" onclick="setAF(2)">2 J/kg</button><button id="af-4" onclick="setAF(4)">4 J/kg</button></div></div>
+    <div class="pr"><div><div class="pn">ERC</div><div class="pd">4 J/kg puis paliers Zoll jusqu'à 8 J/kg</div></div></div>
+    <div class="pr"><div><div class="pn">Arrondi Zoll Série X</div><div class="pd">Arrondit vers le haut à l'énergie sélectionnable sur le Zoll</div></div><div class="tsw" id="sw-zoll" onclick="toggleZoll()"></div></div>
+  </div>
+  <div class="card">
+    <div class="ct">Ventilation</div>
+    <div class="pr"><div><div class="pn">Mode alternant au démarrage</div><div class="pd">Active le métronome 15:2 ou continu dès le lancement</div></div><div class="seg"><button id="dv-off" onclick="setDV('off')">Off</button><button id="dv-152" onclick="setDV('152')">15:2</button><button id="dv-cont" onclick="setDV('cont')">Cont.</button></div></div>
+    <div class="pd" style="padding-top:8px;line-height:1.6">Continu — AHA : 15/min. ERC : nourrisson 25/min · &gt; 1 an 20/min · &gt; 8 ans 15/min · &gt; 12 ans 10/min (sélecteur sur la page Séquence).</div>
+  </div>
+  <div class="card">
+    <div class="ct">Affichage et sons</div>
+    <div class="pr"><div class="pn">Thème clair</div><div class="tsw" id="sw-theme" onclick="toggleTheme()"></div></div>
+    <div class="pr"><div class="pn">Synthèse vocale</div><div class="tsw" id="sw-sp" onclick="toggleSpeech()"></div></div>
+    <div class="pr"><div class="pn">Métronome</div><input type="range" min="1" max="10" id="vm" oninput="setVol('vm',this.value)"></div>
+    <div class="pr"><div class="pn">Insufflations</div><input type="range" min="1" max="10" id="vv" oninput="setVol('vv',this.value)"></div>
+    <div class="pr"><div class="pn">Alertes</div><input type="range" min="1" max="10" id="va" oninput="setVol('va',this.value)"></div>
+  </div>
+  <div class="card">
+    <div class="ct">Statut et installation</div>
+    <div class="pr"><div><div class="pn">Wake Lock</div><div class="pd" id="wl">…</div></div></div>
+    <div class="pr"><div><div class="pn">Mode hors ligne</div><div class="pd" id="swd">…</div></div></div>
+    <div class="pd" style="line-height:1.6;padding-top:8px"><b>Android</b> : menu ⋮ → Ajouter à l'écran d'accueil · <b>iOS</b> : Partager → Sur l'écran d'accueil</div>
+    <button id="pwa" style="display:none;width:100%;margin-top:10px;padding:11px;background:var(--gbg);border:1px solid var(--gr);border-radius:var(--r);color:var(--g2);font-weight:700;cursor:pointer" onclick="installPWA()">📲 Installer l'application</button>
+  </div>
+  <div class="card pd" style="line-height:1.6"><b style="color:var(--t2)">⚠ Avertissement</b><br>Aide mnémotechnique destinée à des professionnels formés. Elle ne remplace ni le jugement clinique ni les protocoles institutionnels. L'auteur ne garantit ni la conformité aux recommandations en vigueur ni l'exactitude des calculs. Vérifier chaque dose avant administration.</div>
+  <div class="card pd" style="text-align:center">CPR Assist — Enfant v1.0 — ©Mathias Weber — Créé avec l'aide de claude.ai</div>
+</div>
+
+</div>
+
+<nav id="nav">
+  <button class="nb on" onclick="showTab('seq',this)"><span>🧒</span>Séquence</button>
+  <button class="nb" onclick="showTab('logs',this)"><span>📋</span>Logs</button>
+  <button class="nb" onclick="showTab('params',this)"><span>⚙️</span>Params</button>
+</nav>
+
+<div id="sov"><h2>Arrêt de réanimation</h2><div id="lx"></div>
+  <div class="sb"><button onclick="copyLogs()" id="cpb">📋 Copier</button><button style="background:var(--gr)" onclick="dlLogs()">⬇ Télécharger</button><button style="background:var(--bg3);color:var(--t2)" onclick="$('sov').classList.remove('show')">Continuer</button></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const f=s=>{s=Math.abs(Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const fd=v=>String(Math.round(v*100)/100);
+const ZOLL=[1,2,3,4,5,6,7,8,9,10,15,20,30,50,70,85,100,120,150,200];
+const S={gl:'ERC',band:20,ahaFirst:2,zoll:true,defVent:'off',vent:'off',snd:true,sp:false,light:false,manual:false,vm:1,vv:2,va:2,
+ w:null,tick:0,paused:false,nextBeat:0,pauseUntil:0,t0:Date.now(),
+ shocks:0,eMan:null,rhythm:null,shockable:false,
+ cycle:false,cStart:0,pre:false,over:false,overStart:0,ci:null,
+ adrT:0,adrOver:false,adrI:null,am:0,amAt:null,fluid:0,rosc:false,vi:null,logs:[]};
+
+/* ── AUDIO ── */
+let AC,CP;
+function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();CP=AC.createDynamicsCompressor();CP.threshold.value=-20;CP.knee.value=10;CP.ratio.value=12;CP.attack.value=0;CP.release.value=.1;CP.connect(AC.destination)}return AC}
+['touchstart','click'].forEach(e=>document.addEventListener(e,()=>{try{ac().resume()}catch(_){}},{once:true,passive:true}));
+function tone(fr,d,v,ty,t,f2){if(!S.snd)return;try{const a=ac();const p=(q,vo,tp)=>{const o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(CP);o.type=tp||'sine';o.frequency.value=q;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vo,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d+.05)};p(fr,v,ty);if(f2)p(f2,v*.4)}catch(_){}}
+const vent=t=>tone(330,.8,S.vv,'sine',t,495);
+const sndAlert=()=>{const t=ac().currentTime;tone(660,.18,S.va,'sine',t);tone(880,.18,S.va,'sine',t+.25)};
+const sndAna=()=>{const t=ac().currentTime;tone(660,.15,S.va,'sine',t);tone(880,.15,S.va,'sine',t+.22);tone(1100,.2,S.va,'sine',t+.44)};
+const sndShock=()=>{const t=ac().currentTime;tone(120,.12,S.va,'sawtooth',t);tone(60,.28,S.va*.6,'sine',t+.02)};
+function say(t){if(!S.sp||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=1.05;const v=speechSynthesis.getVoices().find(x=>x.lang.startsWith('fr'));if(v)u.voice=v;speechSynthesis.speak(u)}
+
+/* ── MÉTRONOME 110/min, 15 temps, 15:2 ── */
+function showBeat(i){document.querySelectorAll('.dot').forEach((d,k)=>d.className='dot'+(k<i?' done':k===i?' act':''));$('mnum').textContent=i+1}
+function sched(){if(S.rosc)return;const a=ac(),bd=60/110;
+ while(S.nextBeat<a.currentTime+.1){const t=S.nextBeat;
+  if(S.paused&&t<S.pauseUntil){S.nextBeat+=bd;continue}
+  S.paused=false;
+  tone(880,.04,S.vm,'sine',t,1320);
+  const i=S.tick,dl=Math.max(0,(t-a.currentTime)*1000);
+  setTimeout(()=>showBeat(i),dl);
+  if(S.vent==='152'&&i===14){S.paused=true;S.pauseUntil=t+2.6;vent(t+.15);vent(t+1.45);
+   setTimeout(()=>{$('hdr').classList.add('vp');$('mnum').textContent='💨'},dl+550);
+   setTimeout(()=>$('hdr').classList.remove('vp'),dl+2600)}
+  S.tick=(i+1)%15;S.nextBeat+=bd}}
+
+/* ── VENTILATION ── */
+const rate=()=>S.gl==='AHA'?15:S.band;
+function cycleVent(){setVent(S.vent==='off'?'152':S.vent==='152'?'cont':'off')}
+function setVent(m){S.vent=m;applyVent();vlabel();save()}
+function applyVent(){clearInterval(S.vi);S.vi=null;if(S.vent==='cont'){vent(ac().currentTime+.01);S.vi=setInterval(()=>vent(ac().currentTime+.01),60000/rate())}}
+function vlabel(){const b=$('vbtn');b.textContent=S.vent==='off'?'💨 Off':S.vent==='152'?'💨 15:2':'💨 '+rate()+'/min';b.className=S.vent==='off'?'':'on';
+ $('bandrow').style.display=(S.gl==='ERC'&&S.vent==='cont')?'flex':'none';
+ document.querySelectorAll('.band').forEach(x=>x.classList.toggle('on',+x.dataset.b===S.band));
+ ['off','152','cont'].forEach(m=>$('dv-'+m).classList.toggle('on',S.defVent===m))}
+function setBand(b){S.band=b;if(S.vent==='cont')applyVent();vlabel();save()}
+
+/* ── POIDS ── */
+function onW(v){const w=parseFloat(v);S.w=(w>=1&&w<=100)?Math.round(w*10)/10:null;render()}
+function adjW(d){const n=Math.max(2,Math.min(80,Math.round(((S.w||15)+d)*10)/10));$('winp').value=n;onW(n)}
+function collapseW(){if(!S.w)return;$('wbig').style.display='none';$('wsmall').style.display='flex';$('wtxt').textContent='Poids : '+S.w+' kg';logE('Poids saisi : '+S.w+' kg','event')}
+function expandW(){$('wbig').style.display='block';$('wsmall').style.display='none'}
+
+/* ── ÉNERGIE ── */
+const zr=v=>S.zoll?(ZOLL.find(e=>e>=v)||200):Math.round(v);
+function energyFor(n){const w=S.w;if(!w)return null;
+ if(S.gl==='AHA'){const lv=[S.ahaFirst,4,6,8,10];return Math.min(200,zr(w*lv[Math.min(n,4)]))}
+ const start=zr(w*4),cap=Math.max(start,[...ZOLL].reverse().find(e=>e<=w*8)||start);let e=start;
+ for(let i=0;i<n;i++){const nx=ZOLL.find(z=>z>e);if(!nx||nx>cap)break;e=nx}return Math.min(e,200)}
+const curE=()=>S.eMan!=null?S.eMan:energyFor(S.shocks);
+function adjE(d){const c=curE();if(c==null)return;let i=ZOLL.findIndex(e=>e>=c);if(i<0)i=ZOLL.length-1;S.eMan=ZOLL[Math.max(0,Math.min(ZOLL.length-1,i+d))];render()}
+
+/* ── RYTHMES ── */
+const BEAT='h4 q1,-4 2,-4 q1,0 2,4 h1 l1,3 l1.5,-16 l1.5,16 l1,-3 h2 q2,-6 4,-6 q2,0 4,6 h3';
+const RH=[
+{n:'FV',s:1,c:'--r2',p:'M0,15 h4 l2,-8 l2,16 l2,-19 l2,22 l2,-17 l2,12 l2,-12 l2,14 l2,-16 l2,18 l2,-10 l2,6 h8 l2,-8 l2,14 l2,-12 l2,10 h10'},
+{n:'TV sans pouls',s:1,c:'--o2',p:'M0,22 h6 c3,0 4,-18 8,-18 c4,0 5,18 8,18 h4 c3,0 4,-18 8,-18 c4,0 5,18 8,18 h4 c3,0 4,-18 8,-18 c4,0 5,18 8,18 h4'},
+{n:'AESP',s:0,c:'--b2',p:'M0,18 '+BEAT+BEAT+'h10'},
+{n:'Asystole',s:0,c:'--t2',p:'M0,15 h8 l2,-1 l2,2 l2,-1 h50'}];
+$('rgrid').innerHTML=RH.map((r,i)=>`<button class="rc ${r.s?'sh':'ns'}" onclick="selR(${i})"><div class="rn" style="color:var(${r.c})">${r.n}</div><svg width="64" height="30" viewBox="0 0 64 30" fill="none"><path d="${r.p}" stroke="var(${r.c})" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="rt">${r.s?'CHOQUABLE':'NON CHOQUABLE'}</div></button>`).join('');
+$('bandrow').innerHTML=[[25,'Nourrisson<br>25/min'],[20,'&gt; 1 an<br>20/min'],[15,'&gt; 8 ans<br>15/min'],[10,'&gt; 12 ans<br>10/min']].map(b=>`<button class="band" data-b="${b[0]}" onclick="setBand(${b[0]})">${b[1]}</button>`).join('');
+
+function selR(i){const r=RH[i];if(S.rosc)resumeCPR();S.rhythm=r.n;S.shockable=!!r.s;
+ if(r.s){const e=curE();S.shocks++;S.eMan=null;
+  logE('Rythme: '+r.n+' — Choc n°'+S.shocks+' — '+(e==null?'énergie ? ':e+' J'+(S.w?' ('+(e/S.w).toFixed(1)+' J/kg)':'')),'shock');
+  $('shockbadge').textContent=S.shocks+' choc'+(S.shocks>1?'s':'')}
+ else logE('Rythme: '+r.n+' (non choquable)','event');
+ startCycle();render()}
+
+/* ── CYCLE 2 min ── */
+function startCycle(){S.cycle=true;S.cStart=Date.now();S.pre=false;S.over=false;$('cyc').style.display='block';$('rgrid').style.display='none';$('erow').style.display='none';$('cbar').style.background='';clearInterval(S.ci);S.ci=setInterval(updCycle,500);updCycle()}
+function showSel(){$('rgrid').style.display='grid';$('erow').style.display='flex';$('main').scrollTo({top:0,behavior:'smooth'})}
+function updCycle(){if(!S.cycle)return;const r=120-(Date.now()-S.cStart)/1000,t=$('ctime'),s=$('csub');
+ if(r>0){t.textContent=f(r);t.className='';s.className='';s.textContent="jusqu'à la prochaine analyse";$('cbar').style.width=(100-r/1.2)+'%';
+  if(r<=15&&!S.pre){S.pre=true;sndAlert();const e=curE();say('Précharger'+(e?' à '+e+' joules':'')+'.');banner('pre','⏱ Précharger'+(e?' à '+e+' J':'')+' — analyse dans 15 s');showSel()}}
+ else{if(!S.over){S.over=true;S.overStart=Date.now();fireAna()}
+  const o=(Date.now()-S.overStart)/1000;t.textContent='+'+f(o);t.className='over';s.textContent='⚠ ANALYSE EN RETARD';s.className='over';$('cbar').style.width='100%';$('cbar').style.background='var(--r2)'}}
+function fireAna(){sndAna();say('Analyse du rythme.');banner('ana','🔍 ANALYSE DU RYTHME');$('hdr').classList.add('fl');setTimeout(()=>$('hdr').classList.remove('fl'),1400);showSel()}
+function triggerEarly(){S.pre=true;fireAna()}
+function banner(t,m){const b=$('banner');b.className='show '+t;b.textContent=m;$('main').style.paddingTop='50px';clearTimeout(S.bt);S.bt=setTimeout(()=>{b.className='';$('main').style.paddingTop=''},7000)}
+
+/* ── MÉDICAMENTS (toujours affichés) ── */
+function render(){
+ const e=curE();$('eval').textContent=e==null?'—':e;$('ejkg').textContent=(e!=null&&S.w)?(e/S.w).toFixed(1)+' J/kg':'saisir le poids';
+ const w=S.w,thr=S.gl==='AHA'?2:3;
+ $('adr-dose').textContent=w?fd(Math.min(1,w*.01))+' mg'+(w*.01>1?' (max)':''):'— saisir le poids';
+ if(!S.adrT)$('adr-st').textContent=!S.rhythm?'Non choquable : dès que possible · Choquable : après le '+thr+'ème choc':!S.shockable?'Indiquée (rythme non choquable)':S.shocks>=thr?'Indiquée':'Après le '+thr+'ème choc ('+S.shocks+'/'+thr+')';
+ $('adr-sub').textContent=S.gl==='ERC'?'0.01 mg/kg IV/IO (max 1 mg) · 1ère dose après le 3ème choc, 2ème après le 5ème, puis toutes les 4 min':'0.01 mg/kg IV/IO (max 1 mg) · toutes les 3–5 min';
+ const maxD=S.gl==='AHA'?3:2,n=S.am,cap=n===0?300:150,need=n===0?3:S.amAt+2;
+ $('am-title').textContent='Amiodarone — '+(n===0?'1ère':(n+1)+'ème')+' dose';
+ $('am-sub').textContent='5 mg/kg IV/IO (max '+cap+' mg) · '+(n===0?'après le 3ème choc':'2 chocs après la dose précédente')+' · '+(S.gl==='AHA'?'jusqu\'à 3 doses':'2 doses max');
+ $('am-dose').textContent=w?Math.min(cap,Math.round(w*5))+' mg':'— saisir le poids';
+ $('am-st').textContent=n>=maxD?'Doses maximales atteintes ('+maxD+')':(n===0&&S.rhythm&&!S.shockable)?'FV/TV uniquement':S.shocks>=need?'Indiquée':'Après le '+need+'ème choc ('+S.shocks+'/'+need+')';
+ $('am-btn').disabled=n>=maxD;
+ const maxF=w?w*60:0,rem=Math.max(0,maxF-S.fluid),fb=w?Math.min(w*20,rem):0;
+ $('fl-dose').textContent=w?Math.round(fb)+' ml':'— saisir le poids';
+ $('fl-tot').textContent=w?'Total : '+Math.round(S.fluid)+' / '+Math.round(maxF)+' ml':'';
+ $('fl-btn').disabled=!w||rem<=0;
+ vlabel()}
+const adrS=()=>S.gl==='ERC'?240:180;
+function giveAdr(){S.adrT=Date.now();S.adrOver=false;logE('Adrénaline 0.01 mg/kg — '+$('adr-dose').textContent,'drug');clearInterval(S.adrI);S.adrI=setInterval(updAdr,500);updAdr()}
+function updAdr(){const r=adrS()-(Date.now()-S.adrT)/1000,c=$('adr-cd');
+ if(r>0){c.textContent=f(r);c.className='cd';$('adr-st').textContent='Administrée — prochaine dose dans :'}
+ else{if(!S.adrOver){S.adrOver=true;sndAlert();say('Administrer adrénaline')}c.textContent='+'+f(-r);c.className='cd over';$('adr-st').textContent='⚠ Prochaine dose en retard'}}
+function giveAmio(){S.am++;S.amAt=S.shocks;logE('Amiodarone 5 mg/kg (dose '+S.am+') — '+$('am-dose').textContent,'drug');render()}
+function giveFluid(){const v=$('fl-dose').textContent;S.fluid+=parseFloat(v)||0;logE('Liquide 20 ml/kg — '+v+' (total '+Math.round(S.fluid)+' ml)','access');render()}
+
+/* ── ROSC ── */
+function rosc(){S.rosc=true;clearInterval(S.ci);S.cycle=false;$('cyc').style.display='none';clearInterval(S.adrI);S.adrT=0;S.adrOver=false;$('adr-cd').textContent='';
+ document.querySelectorAll('.dot').forEach(d=>d.className='dot');$('mnum').textContent='—';
+ logE('ROSC','event');banner('pre','✓ ROSC — métronome arrêté');$('roscmsg').style.display='block';$('rosc-btn').style.display='none';showSel();render()}
+function resumeCPR(){S.rosc=false;S.tick=0;S.nextBeat=ac().currentTime+.05;$('roscmsg').style.display='none';$('rosc-btn').style.display='block';logE('Reprise RCP','event')}
+
+/* ── LOGS ── */
+function logE(l,t){const now=new Date(),p=n=>String(n).padStart(2,'0');S.logs.push({el:(Date.now()-S.t0)/1000,h:p(now.getHours())+':'+p(now.getMinutes())+':'+p(now.getSeconds()),l,t});
+ $('logs').innerHTML=S.logs.slice().reverse().map(x=>`<div class="le"><div class="lt">${f(x.el)}</div><div style="flex:1">${x.h} — ${x.l}</div></div>`).join('')}
+function showStop(){$('lx').textContent=['CPR Assist Enfant — Rapport','Durée : '+f((Date.now()-S.t0)/1000),'Poids : '+(S.w||'?')+' kg','Chocs : '+S.shocks,'','─── Journal ───'].concat(S.logs.map(x=>x.h+'  ['+f(x.el)+']  '+x.l)).join('\n');$('sov').classList.add('show')}
+function copyLogs(){const t=$('lx').textContent;navigator.clipboard.writeText(t).catch(()=>{});$('cpb').textContent='✅ Copié';setTimeout(()=>$('cpb').textContent='📋 Copier',2000)}
+function dlLogs(){const n=new Date(),p=x=>String(x).padStart(2,'0');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('lx').textContent],{type:'text/plain'}));a.download='RCP_Enfant_'+n.getFullYear()+p(n.getMonth()+1)+p(n.getDate())+'_'+p(n.getHours())+p(n.getMinutes())+'.txt';a.click();URL.revokeObjectURL(a.href)}
+
+/* ── NAV + retour auto sur Séquence si échéance ── */
+function showTab(n,b){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));$('tab-'+n).classList.add('active');document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+let lastAct=Date.now();['touchstart','click'].forEach(e=>document.addEventListener(e,()=>lastAct=Date.now(),{passive:true}));
+setInterval(()=>{if(S.rosc||$('tab-seq').classList.contains('active'))return;if(((S.cycle&&S.over)||S.adrOver)&&Date.now()-lastAct>3000)showTab('seq',document.querySelector('.nb'))},1000);
+setInterval(()=>$('timer').textContent=f((Date.now()-S.t0)/1000),500);
+
+/* ── PARAMÈTRES ── */
+function setGl(g){S.gl=g;['ERC','AHA'].forEach(x=>$('gl-'+x).classList.toggle('on',x===g));
+ $('gldesc').textContent=g==='ERC'?'ERC 2025 — adrénaline après le 3ème choc ; ventilation selon l\'âge (25/20/15/10 par min).':'AHA 2025 — adrénaline après le 2ème choc ; ventilation 15/min.';
+ if(S.vent==='cont')applyVent();render();save()}
+function setAF(n){S.ahaFirst=n;$('af-2').classList.toggle('on',n===2);$('af-4').classList.toggle('on',n===4);render();save()}
+function toggleZoll(){S.zoll=!S.zoll;$('sw-zoll').classList.toggle('on',S.zoll);render();save()}
+function setDV(m){S.defVent=m;setVent(m)}
+function toggleSound(){S.snd=!S.snd;$('sndbtn').textContent=S.snd?'🔊':'🔇';$('sndbtn').classList.toggle('mu',!S.snd);if(S.snd)ac().resume()}
+function toggleSpeech(){S.sp=!S.sp;$('spbtn').classList.toggle('sp',S.sp);$('sw-sp').classList.toggle('on',S.sp);if(S.sp)say('Synthèse vocale activée.');save()}
+function applyTheme(){document.documentElement.setAttribute('data-theme',S.light?'light':'');$('sw-theme').classList.toggle('on',S.light)}
+function toggleTheme(){S.light=!S.light;S.manual=true;applyTheme();save()}
+function setVol(k,v){S[k]=v/5;save()}
+function save(){localStorage.setItem('cpr-child-prefs',JSON.stringify({gl:S.gl,band:S.band,ahaFirst:S.ahaFirst,zoll:S.zoll,defVent:S.defVent,sp:S.sp,light:S.light,manual:S.manual,vm:S.vm,vv:S.vv,va:S.va}))}
+function load(){try{const p=JSON.parse(localStorage.getItem('cpr-child-prefs')||'{}');Object.keys(p).forEach(k=>{if(p[k]!==undefined&&p[k]!==null)S[k]=p[k]});S.vent=S.defVent}catch(_){}}
+
+/* ── WAKE LOCK / SW / PWA ── */
+async function wake(){if(!('wakeLock' in navigator)){$('wl').textContent='Non supporté';return}
+ try{const l=await navigator.wakeLock.request('screen');$('wl').textContent='Actif ✓';l.addEventListener('release',()=>{if(document.visibilityState==='visible')wake()})}catch(e){$('wl').textContent='Refusé'}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>$('swd').textContent='Hors ligne activé ✓').catch(()=>$('swd').textContent='Erreur (hébergement requis)');
+let pp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pp=e;$('pwa').style.display='block'});
+function installPWA(){if(pp){pp.prompt();pp.userChoice.then(()=>pp=null)}}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+
+/* ── INIT ── */
+(function(){load();
+ if(!S.manual&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)S.light=true;
+ applyTheme();
+ $('dots').innerHTML=Array.from({length:15},()=>'<div class="dot"></div>').join('');
+ $('spbtn').classList.toggle('sp',S.sp);$('sw-sp').classList.toggle('on',S.sp);$('sw-zoll').classList.toggle('on',S.zoll);
+ $('af-2').classList.toggle('on',S.ahaFirst===2);$('af-4').classList.toggle('on',S.ahaFirst===4);
+ ['vm','vv','va'].forEach(k=>$(k).value=Math.round(S[k]*5));
+ setGl(S.gl);
+ S.nextBeat=ac().currentTime+.1;setInterval(sched,25);
+ if(S.vent==='cont')applyVent();
+ wake();render();logE('Réanimation démarrée','event')})();
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inventaire Pharmacie</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b6e4f">
+<style>
+  :root { --primary:#0b6e4f; --bg:#f4f6f5; }
+  * { box-sizing:border-box; font-family:system-ui,sans-serif; }
+  body { margin:0; background:var(--bg); color:#1a1a1a; }
+  header { background:var(--primary); color:#fff; padding:1rem; position:sticky; top:0; z-index:10; }
+  h1 { margin:0; font-size:1.2rem; }
+  main { padding:1rem; max-width:600px; margin:0 auto; padding-bottom:6rem; }
+  #reader { border:2px solid var(--primary); border-radius:8px; overflow:hidden; margin-bottom:1rem; }
+  .card { background:#fff; border-radius:8px; padding:1rem; margin-bottom:1rem; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+  label { display:block; font-size:.85rem; margin:.5rem 0 .2rem; color:#555; }
+  input { width:100%; padding:.6rem; border:1px solid #ccc; border-radius:6px; font-size:1rem; }
+  button { background:var(--primary); color:#fff; border:none; border-radius:6px;
+           padding:.7rem 1rem; font-size:1rem; cursor:pointer; margin:.3rem .3rem 0 0; }
+  button.secondary { background:#666; }
+  button.danger { background:#b23a3a; }
+  table { width:100%; border-collapse:collapse; font-size:.85rem; }
+  th, td { padding:.4rem; border-bottom:1px solid #ddd; text-align:left; }
+  th { background:#e8efec; }
+  .toast { position:fixed; bottom:5rem; left:50%; transform:translateX(-50%);
+           background:#333; color:#fff; padding:.7rem 1.2rem; border-radius:8px;
+           opacity:0; transition:opacity .3s; pointer-events:none; z-index:99; }
+  .toast.show { opacity:1; }
+  #scanResult { font-weight:bold; color:var(--primary); min-height:1.3em; }
+</style>
+</head>
+<body>
+<header><h1>📋 Inventaire centrale — médicaments</h1></header>
+<main>
+  <div class="card">
+    <h2>Scanner</h2>
+    <div id="reader"></div>
+    <p id="scanResult"></p>
+  </div>
+
+  <div class="card" id="entryCard" style="display:none">
+    <h2>Article scanné</h2>
+    <label>GTIN</label><input id="fGtin" readonly>
+    <label>Nom du médicament</label><input id="fName" placeholder="Nom (auto ou manuel)">
+    <label>Péremption (AA-MM-JJ)</label><input id="fExp" readonly>
+    <label>N° de lot</label><input id="fLot">
+    <label>N° de série</label><input id="fSerial">
+    <label>Quantité en stock (ampoules / boîtes)</label><input id="fQty" type="number" min="1" value="1">
+    <button id="btnSave">💾 Enregistrer</button>
+    <button id="btnCancel" class="secondary">Annuler</button>
+  </div>
+
+  <div class="card">
+    <h2>Inventaire (<span id="count">0</span> lignes)</h2>
+    <table id="table"><thead><tr>
+      <th>Nom</th><th>GTIN</th><th>Péremption</th><th>Lot</th><th>Série</th><th>Qté</th><th></th>
+    </tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>Données</h2>
+    <button id="btnExportCsv">⬇️ Export CSV</button>
+    <button id="btnExportJson">⬇️ Sauvegarde JSON</button>
+    <button id="btnImportJson">⬆️ Import JSON</button>
+    <button id="btnClear" class="danger">🗑️ Vider l'inventaire</button>
+    <input type="file" id="fileImport" accept=".json" hidden>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

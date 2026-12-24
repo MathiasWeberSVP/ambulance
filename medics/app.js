@@ -11,33 +11,12 @@ function toast(msg) {
   setTimeout(() => t.classList.remove('show'), 2500);
 }
 
-// ---------- Lookup Altius (avec cache localStorage) ----------
-async function lookupGtin(gtin) {
-  if (gtinCache[gtin]) return gtinCache[gtin]; // déjà en cache → 0 requête
-
-  try {
-    const res = await fetch(`${ALTIUS_URL}?gtin=${gtin}`, {
-      headers: { 'Authorization': `Token ${ALTIUS_TOKEN}` }
-    });
-    if (res.status === 429) { toast('Quota API atteint — saisie manuelle'); return ''; }
-    if (!res.ok) return '';
-    const data = await res.json();
-    const first = (data.results && data.results[0]) || null;
-    if (!first) return '';
-    const name = first.name || first.designation || '';
-    if (name) { gtinCache[gtin] = name; saveCache(); }
-    return name;
-  } catch (e) {
-    return ''; // hors ligne ou erreur → saisie manuelle
-  }
-}
-
 // ---------- Parsing GS1 DataMatrix (AI 01, 17, 10, 21) ----------
 function parseGS1(raw) {
   const out = { gtin: '', exp: '', lot: '', serial: '' };
   const fixed = { '01': ['gtin', 14], '17': ['exp', 6], '11': [null, 6] };
   const variable = { '10': 'lot', '21': 'serial' };
-  let s = raw.replace(/^\]d2/, '');
+  let s = raw.replace(/^\]d2/, '').replace(/\((01|10|11|17|21)\)/g, '\x1D$1');
   while (s.length) {
     if (s[0] === '\x1D') { s = s.slice(1); continue; }
     const ai = s.slice(0, 2);
@@ -60,19 +39,41 @@ function parseGS1(raw) {
 // ---------- Scanner ----------
 let lastRaw = '', lastSeen = 0;
 
-function startScanner() {
-  if (codeReader) return;
-  codeReader = new ZXing.BrowserMultiFormatReader();
-  codeReader.decodeFromConstraints(
-    { video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } },
-    'reader',
-    result => { if (result) onScan(result.getText()); }
-  );
+const ZOOM = 2; // même valeur que scale() dans le CSS
+let scanning = false;
+
+async function startScanner() {
+  if (scanning) return;
+  scanning = true;
+  const video = document.getElementById('reader');
+  try {
+    video.srcObject = await navigator.mediaDevices.getUserMedia(
+      { video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    await video.play();
+  } catch (e) { scanning = false; toast('Caméra inaccessible'); return; }
+
+  const detector = new BarcodeDetectionAPI.BarcodeDetector({ formats: ['data_matrix'] });
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const tick = async () => {
+    const side = Math.floor(Math.min(video.videoWidth, video.videoHeight) / ZOOM);
+    if (side > 0) {
+      canvas.width = canvas.height = side;
+      ctx.drawImage(video, (video.videoWidth - side) / 2, (video.videoHeight - side) / 2,
+        side, side, 0, 0, side, side);
+      try {
+        const codes = await detector.detect(canvas);
+        if (codes.length) onScan(codes[0].rawValue);
+      } catch (e) { console.warn(e); }
+    }
+    setTimeout(tick, 150);
+  };
+  tick();
 }
 
 function onScan(raw) {
   const now = Date.now();
-  const sameInView = raw === lastRaw && now - lastSeen < 2000;
+  const sameInView = raw === lastRaw && now - lastSeen < 1200;
   lastRaw = raw; lastSeen = now;
   // Ignore la relecture, et tout scan tant que le formulaire est ouvert
   if (sameInView || document.getElementById('entryCard').style.display === 'block') return;
@@ -92,6 +93,7 @@ function addAmpoule(p) {
     lot: p.lot, serial: '', qty: 1, unit: 'ampoule', scannedAt: new Date().toISOString() }) - 1;
   save();
   toast(`+1 ${items[i].name} (total : ${items[i].qty})`);
+  document.getElementById('scanResult').textContent = `✅ ${items[i].name} : ${items[i].qty}`;
   if (!gtinCache[p.gtin]) openEntry(items[i], i); // nom à saisir la première fois
 }
 
@@ -110,10 +112,10 @@ async function openEntry(parsed, index = null) {
   const nameField = document.getElementById('fName');
   nameField.value = gtinCache[parsed.gtin] || '';
   nameField.placeholder = 'Nom du médicament';
-  nameField.focus();
+    document.getElementById('btnSave').scrollIntoView({ block: 'center' });
+  if (!gtinCache[parsed.gtin]) nameField.focus({ preventScroll: true });
 
   document.getElementById('scanResult').textContent = `✅ ${parsed.gtin}`;
-  startScanner(); // prêt pour le scan suivant après enregistrement
 }
 
 document.getElementById('btnSave').onclick = () => {

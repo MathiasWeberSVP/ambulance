@@ -13,8 +13,8 @@
   header { background:var(--primary); color:#fff; padding:1rem; position:sticky; top:0; z-index:10; }
   h1 { margin:0; font-size:1.2rem; }
   main { padding:1rem; max-width:600px; margin:0 auto; padding-bottom:6rem; }
-  #reader { display:block; width:100%; min-height:240px; border:2px solid var(--primary); border-radius:8px; margin-bottom:1rem; }
-  label { display:block; font-size:.85rem; margin:.5rem 0 .2rem; color:#555; }
+#scanBox { width:220px; height:220px; margin:0 auto 1rem; overflow:hidden; border:2px solid var(--primary); border-radius:8px; }
+#reader { width:100%; height:100%; object-fit:cover; transform:scale(2); }  label { display:block; font-size:.85rem; margin:.5rem 0 .2rem; color:#555; }
   input { width:100%; padding:.6rem; border:1px solid #ccc; border-radius:6px; font-size:1rem; }
   button { background:var(--primary); color:#fff; border:none; border-radius:6px;
            padding:.7rem 1rem; font-size:1rem; cursor:pointer; margin:.3rem .3rem 0 0; }
@@ -73,7 +73,6 @@
 </main>
 <div class="toast" id="toast"></div>
 
-<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
-<script src="app.js"></script>
+<script src="https://fastly.jsdelivr.net/npm/barcode-detector@3.2.0/dist/iife/ponyfill.min.js"></script><script src="app.js"></script>
 </body>
 </html>

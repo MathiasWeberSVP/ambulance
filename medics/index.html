@@ -13,8 +13,7 @@
   header { background:var(--primary); color:#fff; padding:1rem; position:sticky; top:0; z-index:10; }
   h1 { margin:0; font-size:1.2rem; }
   main { padding:1rem; max-width:600px; margin:0 auto; padding-bottom:6rem; }
-  #reader { border:2px solid var(--primary); border-radius:8px; overflow:hidden; margin-bottom:1rem; }
-  .card { background:#fff; border-radius:8px; padding:1rem; margin-bottom:1rem; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+  #reader { display:block; width:100%; min-height:240px; border:2px solid var(--primary); border-radius:8px; margin-bottom:1rem; }
   label { display:block; font-size:.85rem; margin:.5rem 0 .2rem; color:#555; }
   input { width:100%; padding:.6rem; border:1px solid #ccc; border-radius:6px; font-size:1rem; }
   button { background:var(--primary); color:#fff; border:none; border-radius:6px;
@@ -36,7 +35,7 @@
 <main>
   <div class="card">
     <h2>Scanner</h2>
-    <div id="reader"></div>
+    <video id="reader" playsinline muted></video>
     <p id="scanResult"></p>
   </div>
 

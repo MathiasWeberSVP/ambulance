@@ -39,19 +39,25 @@ async function lookupGtin(gtin) {
 // ---------- Parsing GS1 DataMatrix (AI 01, 17, 10, 21) ----------
 function parseGS1(raw) {
   const out = { gtin: '', exp: '', lot: '', serial: '' };
-  const s = raw.replace(/\x1D/g, '|');
-  const grab = (ai, len) => {
-    const i = s.indexOf(ai);
-    if (i < 0) return '';
-    let rest = s.slice(i + ai.length);
-    const end = rest.indexOf('|');
-    return end >= 0 ? rest.slice(0, end) : rest.slice(0, len || rest.length);
-  };
-  out.gtin   = grab('01', 14);
-  out.exp    = grab('17', 6);
-  out.lot    = grab('10');
-  out.serial = grab('21');
-  if (/^\d{6}$/.test(out.exp)) out.exp = `${out.exp.slice(0,2)}-${out.exp.slice(2,4)}-${out.exp.slice(4,6)}`;
+  const fixed = { '01': ['gtin', 14], '17': ['exp', 6], '11': [null, 6] };
+  const variable = { '10': 'lot', '21': 'serial' };
+  let s = raw.replace(/^\]d2/, '');
+  while (s.length) {
+    if (s[0] === '\x1D') { s = s.slice(1); continue; }
+    const ai = s.slice(0, 2);
+    s = s.slice(2);
+    if (fixed[ai]) {
+      const [key, len] = fixed[ai];
+      if (key) out[key] = s.slice(0, len);
+      s = s.slice(len);
+    } else if (variable[ai]) {
+      let end = s.indexOf('\x1D');
+      if (end < 0) end = s.length;
+      out[variable[ai]] = s.slice(0, end);
+      s = s.slice(end);
+    } else break;
+  }
+  if (/^\d{6}$/.test(out.exp)) out.exp = out.exp.replace(/(\d\d)(\d\d)(\d\d)/, '$1-$2-$3');
   return out;
 }
 

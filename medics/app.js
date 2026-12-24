@@ -150,7 +150,7 @@ function render() {
   items.forEach((it, i) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `<td>${it.name}</td><td>${it.gtin}</td><td>${it.exp}</td>
-      <td>${it.lot}</td><td>${it.serial || '—'}</td><td>${it.qty} ${it.unit === 'ampoule' ? 'amp.' : 'bte'}</td>
+      <td>${it.lot}</td><td>${it.serial || '—'}</td><td>${it.qty}</td>
       <td><button class="secondary" data-edit="${i}">✏️</button>
           <button class="danger" data-del="${i}">🗑️</button></td>`;
     tbody.appendChild(tr);
